@@ -69,7 +69,7 @@ php artisan migrate --force
 ### Cron configuration
 Edit your cron configuration with `sudo crontab -e` and paste the following
 ```
-* * * * * php /var/www/pterodactyl/artisan schedule:run >> /dev/null 2>&1
+* * * * * php /var/www/clearstatus/artisan schedule:run >> /dev/null 2>&1
 ```
 
 ### Create SSL certificate
