@@ -1,5 +1,5 @@
 ## Ubuntu install
-This guide will show you how to install ClearStatus on a Ubuntu 22.04 VM. This guide will assume basic knowledge of Linux.
+This guide will show you how to install Argus on a Ubuntu 22.04 VM. This guide will assume basic knowledge of Linux.
 
 ### Requirements
 - A public accessible domain name.
@@ -19,10 +19,10 @@ apt -y install software-properties-common curl certbot apt-transport-https ca-ce
 curl -sS https://getcomposer.org/installer | sudo php -- --install-dir=/usr/local/bin --filename=composer
 ```
 
-### Clone ClearStatus
+### Clone Argus
 ```sh
-git clone https://github.com/DutchIS/ClearStatus.git /var/www/clearstatus
-cd /var/www/clearstatus
+git clone https://github.com/DutchIS/Argus.git /var/www/argus
+cd /var/www/argus
 ```
 
 ### Database Configuration
@@ -30,9 +30,9 @@ Change `yourPassword` with a secure password.
 ```sh
 mysql -u root -p
 
-CREATE USER 'clearstatus'@'127.0.0.1' IDENTIFIED BY 'yourPassword';
-CREATE DATABASE clearstatus;
-GRANT ALL PRIVILEGES ON clearstatus.* TO 'clearstatus'@'127.0.0.1';
+CREATE USER 'argus'@'127.0.0.1' IDENTIFIED BY 'yourPassword';
+CREATE DATABASE argus;
+GRANT ALL PRIVILEGES ON argus.* TO 'argus'@'127.0.0.1';
 exit;
 ```
 
@@ -58,7 +58,7 @@ npm run build
 ### Set permissions
 ```sh
 chmod -R 755 storage/* bootstrap/cache/
-chown -R www-data:www-data /var/www/clearstatus/*
+chown -R www-data:www-data /var/www/argus/*
 ```
 
 ### Migrate database
@@ -69,7 +69,7 @@ php artisan migrate --force
 ### Cron configuration
 Edit your cron configuration with `sudo crontab -e` and paste the following
 ```
-* * * * * php /var/www/clearstatus/artisan schedule:run >> /dev/null 2>&1
+* * * * * php /var/www/argus/artisan schedule:run >> /dev/null 2>&1
 ```
 
 ### Create SSL certificate
@@ -84,7 +84,7 @@ rm /etc/nginx/sites-enabled/default
 ```
 
 ### Add configuration file
-Use `sudo nano /etc/nginx/sites-available/clearstatus.conf` to edit your config. Change `<domain>` to your domain name.
+Use `sudo nano /etc/nginx/sites-available/argus.conf` to edit your config. Change `<domain>` to your domain name.
 ```
 server {
     listen 80;
@@ -96,11 +96,11 @@ server {
     listen 443 ssl http2;
     server_name <domain>;
 
-    root /var/www/clearstatus/public;
+    root /var/www/argus/public;
     index index.php;
 
-    access_log /var/log/nginx/clearstatus.app-access.log;
-    error_log  /var/log/nginx/clearstatus.app-error.log error;
+    access_log /var/log/nginx/argus.app-access.log;
+    error_log  /var/log/nginx/argus.app-error.log error;
 
     ssl_certificate /etc/letsencrypt/live/<domain>/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/<domain>/privkey.pem;
@@ -146,10 +146,10 @@ server {
 
 ### Load new NGINX configuration
 ```sh
-sudo ln -s /etc/nginx/sites-available/clearstatus.conf /etc/nginx/sites-enabled/clearstatus.conf
+sudo ln -s /etc/nginx/sites-available/argus.conf /etc/nginx/sites-enabled/argus.conf
 
 sudo systemctl restart nginx
 ```
 
 ### Finished!
-You can now access ClearStatus from your domain name. Visit /dashboard to start configuring ClearStatus.
+You can now access Argus from your domain name. Visit /dashboard to start configuring Argus.
